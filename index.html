@@ -21,8 +21,7 @@ SETUP STEPS:
    Still needed: API_KEY and CLIENT_ID only!
 10. Open this HTML file in a mobile browser → Done!
 
-NOTE: WebAuthn (fingerprint/Face ID) requires HTTPS
-or localhost to work. On file:// it will fall back to PIN.
+SECURITY: PIN-only unlock is enabled. Fingerprint / Face ID is not used.
 ================================================
 -->
 <!DOCTYPE html>
@@ -91,10 +90,6 @@ a{text-decoration:none;color:inherit;}
    LOCK SCREENS
    ============================================================ */
 .lock-screen{position:fixed;inset:0;max-width:480px;margin:0 auto;background:#121212;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;padding:32px 24px;}
-.lock-screen .app-logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#BB86FC,#7B2FBE);display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 8px 32px rgba(187,134,252,0.3);}
-.lock-screen .app-logo svg{width:36px;height:36px;}
-.lock-screen .app-title{font-size:22px;font-weight:700;color:#fff;margin-bottom:6px;letter-spacing:-0.3px;}
-.lock-screen .app-sub{font-size:13px;color:#888;margin-bottom:48px;}
 .fp-icon{width:80px;height:80px;margin-bottom:16px;cursor:pointer;transition:transform 0.2s,opacity 0.2s;}
 .fp-icon:active{transform:scale(0.93);}
 .fp-icon svg{width:80px;height:80px;}
@@ -134,8 +129,6 @@ a{text-decoration:none;color:inherit;}
 .btn-outline{width:100%;height:52px;border-radius:12px;background:transparent;color:#BB86FC;font-size:15px;font-weight:600;cursor:pointer;border:1.5px solid #BB86FC;transition:opacity 0.2s;margin-top:12px;}
 .btn-outline:active{opacity:0.7;}
 .skip-btn{background:none;border:none;color:#666;font-size:13px;margin-top:20px;cursor:pointer;align-self:center;padding:8px;}
-.setup-fp-icon{width:100px;height:100px;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;}
-.setup-fp-icon svg{width:100px;height:100px;}
 
 /* ============================================================
    MAIN APP LAYOUT
@@ -452,6 +445,19 @@ select.form-input option{background:var(--card);color:var(--text);}
 .recurring-form{display:none;background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px;margin:12px 0}.recurring-form.show{display:block}.recurring-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.recurring-form-grid .full{grid-column:1/-1}.recurring-tabs{display:flex;gap:6px;background:var(--input-bg);padding:4px;border-radius:10px;margin:12px 0}.recurring-tabs button{flex:1;min-height:40px;border-radius:8px;background:transparent;color:var(--text-secondary);font-weight:600}.recurring-tabs button.active{background:var(--card);color:var(--text);box-shadow:0 1px 5px #0001}
 @media(max-width:520px){.analytics-layout{flex-direction:column}.analytics-donut{width:158px;height:158px;flex-basis:158px}.analytics-donut:after{inset:34px}.analytics-legend{width:100%;min-width:0}.recurring-form-grid{grid-template-columns:1fr}.recurring-form-grid .full{grid-column:auto}.recurring-top{align-items:flex-start}.page{padding-left:12px;padding-right:12px}.bottom-nav{padding-bottom:env(safe-area-inset-bottom,0);height:calc(64px + env(safe-area-inset-bottom,0))}}
 
+
+/* Purple finance-report dashboard and gesture interactions */
+.rpt-four-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.rpt-metric{min-width:0;border-radius:15px;padding:12px 11px;color:#fff;box-shadow:0 5px 18px #0002;border:1px solid #ffffff24}
+.rpt-metric>span{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ffffff24;margin-right:5px;font-size:15px}
+.rpt-metric small{font-size:10px;display:inline-block;vertical-align:middle;opacity:.95}
+.rpt-metric b{display:block;font-size:clamp(16px,4.4vw,21px);margin-top:5px;letter-spacing:-.4px;overflow-wrap:anywhere}
+.rpt-metric.blue{background:linear-gradient(135deg,#0755d9,#1433a7)}.rpt-metric.green{background:linear-gradient(135deg,#00a84f,#087a39)}.rpt-metric.pink{background:linear-gradient(135deg,#db075e,#9b064c)}.rpt-metric.violet{background:linear-gradient(135deg,#7b16dc,#4b0b9e)}
+.rpt-savings{display:flex;align-items:center;gap:10px;padding:14px;border-radius:15px;margin:0 0 12px;background:linear-gradient(115deg,#24005e,#3900a0 58%,#16004b);color:#fff;border:1px solid #7b29ed;box-shadow:0 5px 18px #6b1acb30}
+.rpt-pig{font-size:32px;flex:0 0 auto}.rpt-saving-copy{flex:1;min-width:0}.rpt-saving-copy small,.rpt-rate small{display:block;font-size:11px;color:#ddd}.rpt-saving-copy b{display:block;font-size:clamp(17px,4.5vw,25px);color:#16e5ae;overflow-wrap:anywhere}.rpt-donut{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#10d7b4 var(--rate),#08a9d6 0);position:relative}.rpt-donut:before{content:'';position:absolute;inset:9px;border-radius:50%;background:#25005e}.rpt-donut span{z-index:1;font-size:10px;font-weight:800}.rpt-rate{min-width:55px}.rpt-rate b{font-size:19px;display:block;line-height:1.25}.rpt-table-card{padding:13px;overflow:hidden;border-color:#6e1bb7;background:linear-gradient(145deg,#21004e,#10052c)}.rpt-section-heading{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:9px}.rpt-section-heading span{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:#7900d9;color:#fff}.rpt-table-scroll{width:100%;overflow-x:auto}.rpt-category-table{min-width:320px}.rpt-category-table th{color:#d9c9ff;text-transform:none;font-size:11px}.rpt-category-table td{font-size:12px;padding:9px 6px;white-space:nowrap}.rpt-category-table td:not(:first-child),.rpt-category-table th:not(:first-child){text-align:right}.rpt-cat-name{display:flex;align-items:center;gap:7px}.rpt-cat-name i{font-style:normal;font-size:17px}.rpt-category-table .income-td{color:#13dfad!important;font-weight:700}.rpt-category-table .expense-td{color:#fa3985!important;font-weight:700}
+#report-results>.card:not(.rpt-table-card){border-radius:14px}.report-txn-touch{touch-action:pan-y;cursor:default}.report-txn-touch .txn-desc{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.35}.report-txn-touch .txn-meta{white-space:normal!important;line-height:1.4}.history-swipe-card{touch-action:pan-y;user-select:none;transition:transform .16s,border-color .16s}.history-swipe-hint{display:flex;justify-content:space-between;color:var(--text-secondary);font-size:10px;border-top:1px solid var(--card-border);padding-top:7px;margin-top:8px;opacity:.75}.history-swipe-card.swipe-left{border-color:var(--accent)}.history-swipe-card.swipe-right{border-color:var(--expense)}.history-card-actions{display:none!important}.rpt-amount-modal .form-input{margin-top:5px}.rpt-amount-modal .modal-msg{margin-bottom:15px}
+@media(min-width:390px){.rpt-four-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.rpt-metric{padding:11px 9px}.rpt-metric>span{display:none}.rpt-metric small{font-size:9px}.rpt-metric b{font-size:clamp(13px,3.5vw,17px)}}
+
 </style>
 </head>
 <body>
@@ -491,27 +497,6 @@ select.form-input option{background:var(--card);color:var(--text);}
   <p>Loading...</p>
 </div>
 
-<!-- ===================== LOCK SCREEN ===================== -->
-<div class="lock-screen" id="lock-screen" style="display:none;">
-  <div class="app-logo">
-    <svg viewBox="0 0 36 36" fill="none"><path d="M6 14h24v18a2 2 0 01-2 2H8a2 2 0 01-2-2V14z" fill="white" fill-opacity="0.9"/><path d="M12 14V10a6 6 0 0112 0v4" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="22" r="3" fill="#BB86FC"/><path d="M18 25v3" stroke="#BB86FC" stroke-width="2" stroke-linecap="round"/></svg>
-  </div>
-  <div class="app-title">My Money Tracker</div>
-  <div class="app-sub">Secure. Simple. Smart.</div>
-  <div class="fp-icon" id="fp-tap-btn" onclick="triggerFingerprint()">
-    <svg viewBox="0 0 80 80" fill="none">
-      <circle cx="40" cy="40" r="36" stroke="#BB86FC" stroke-width="2" stroke-dasharray="4 2"/>
-      <path d="M40 20c-11 0-20 9-20 20s9 20 20 20 20-9 20-20" stroke="#BB86FC" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M40 28c-6.6 0-12 5.4-12 12s5.4 12 12 12" stroke="#BB86FC" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M40 36c-2.2 0-4 1.8-4 4s1.8 4 4 4 4-1.8 4-4-1.8-4-4-4" fill="#BB86FC"/>
-      <path d="M28 32c0-6.6 5.4-12 12-12" stroke="#BB86FC" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
-      <path d="M52 40c0 6.6-5.4 12-12 12" stroke="#BB86FC" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
-    </svg>
-  </div>
-  <div class="lock-subtitle">Touch fingerprint to unlock</div>
-  <div class="pin-link" onclick="showPinUnlock()">Use PIN instead</div>
-</div>
-
 <!-- ===================== PIN UNLOCK SCREEN ===================== -->
 <div class="lock-screen" id="pin-unlock-screen" style="display:none;">
   <div class="app-logo">
@@ -541,8 +526,8 @@ select.form-input option{background:var(--card);color:var(--text);}
       <button class="pin-key" data-v="0">0</button>
       <button class="pin-key del" data-v="del">&#x232B;</button>
     </div>
-    <div class="forgot-pin" onclick="forgotPin()">Forgot PIN? (Clears all data)</div>
-    <div class="pin-link" onclick="showLockScreen()" id="back-to-fp" style="display:none;">Use Fingerprint instead</div>
+    
+    
   </div>
 </div>
 
@@ -554,12 +539,12 @@ select.form-input option{background:var(--card);color:var(--text);}
       <svg viewBox="0 0 40 40" fill="none"><path d="M7 16h26v20a2 2 0 01-2 2H9a2 2 0 01-2-2V16z" fill="white" fill-opacity="0.9"/><path d="M14 16V11a6 6 0 0112 0v5" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="25" r="3.5" fill="#BB86FC"/><path d="M20 28.5V32" stroke="#BB86FC" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
     <h1>My Money Tracker</h1>
-    <p>Track all your money across Union Bank,<br>SBI, and Cash — securely.</p>
+    <p>Track your money across Union Bank,<br>SBI, and Cash — simply and securely.</p>
   </div>
   <div class="setup-body">
     <div class="card" style="text-align:center;padding:20px;">
       <div style="font-size:32px;margin-bottom:12px;">&#127962;</div>
-      <div style="font-size:14px;color:var(--text-secondary);line-height:1.7;">Manage <strong style="color:var(--text)">Union Bank</strong>, <strong style="color:var(--text)">SBI</strong>, and <strong style="color:var(--text)">Cash</strong> transactions in one place with secure biometric lock.</div>
+      <div style="font-size:14px;color:var(--text-secondary);line-height:1.7;">Manage <strong style="color:var(--text)">Union Bank</strong>, <strong style="color:var(--text)">SBI</strong>, and <strong style="color:var(--text)">Cash</strong> transactions in one place.</div>
     </div>
   </div>
   <button class="btn-primary" onclick="goSetupPin()">Get Started &#x2192;</button>
@@ -597,27 +582,6 @@ select.form-input option{background:var(--card);color:var(--text);}
       </div>
     </div>
   </div>
-</div>
-
-<!-- Setup Fingerprint -->
-<div class="setup-screen" id="setup-fp" style="display:none;">
-  <div class="setup-header" style="padding-top:40px;text-align:center;">
-    <div class="setup-fp-icon">
-      <svg viewBox="0 0 100 100" fill="none">
-        <circle cx="50" cy="50" r="46" stroke="#BB86FC" stroke-width="2.5" stroke-dasharray="5 3"/>
-        <path d="M50 25c-13.8 0-25 11.2-25 25s11.2 25 25 25 25-11.2 25-25" stroke="#BB86FC" stroke-width="3" stroke-linecap="round"/>
-        <path d="M50 35c-8.3 0-15 6.7-15 15s6.7 15 15 15" stroke="#BB86FC" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="50" cy="50" r="5" fill="#BB86FC"/>
-        <path d="M35 40c0-8.3 6.7-15 15-15" stroke="#BB86FC" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
-        <path d="M65 50c0 8.3-6.7 15-15 15" stroke="#BB86FC" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
-      </svg>
-    </div>
-    <h1>Add Fingerprint</h1>
-    <p>Use fingerprint or Face ID for faster and more secure access.</p>
-  </div>
-  <div class="setup-body"></div>
-  <button class="btn-primary" onclick="setupFingerprint()">Setup Fingerprint / Face ID</button>
-  <button class="skip-btn" onclick="finishSetup()">Skip for now</button>
 </div>
 
 <!-- ===================== MAIN APP ===================== -->
@@ -1050,67 +1014,10 @@ document.addEventListener('touchstart',resetAutoLock,{passive:true});
 document.addEventListener('click',resetAutoLock);
 
 /* ============================================================
-   WEBAUTHN
-   ============================================================ */
-const RP_ID = window.location.hostname || 'localhost';
-async function registerWebAuthn(){
-  try{
-    const challenge=new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    const userId=new TextEncoder().encode('mmt_user_' + Date.now());
-    const cred=await navigator.credentials.create({
-      publicKey:{
-        challenge,rp:{name:'My Money Tracker',id:RP_ID},
-        user:{id:userId,name:'MMT User',displayName:'MMT User'},
-        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-        authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},
-        timeout:60000
-      }
-    });
-    localStorage.setItem('mmt_cred_id',btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
-    return true;
-  } catch(e){
-    console.log('WebAuthn register failed:',e.message);
-    return false;
-  }
-}
-async function authenticateWebAuthn(){
-  try{
-    const credIdB64=localStorage.getItem('mmt_cred_id');
-    if(!credIdB64) return false;
-    const credIdBytes=Uint8Array.from(atob(credIdB64),c=>c.charCodeAt(0));
-    const challenge=new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    await navigator.credentials.get({
-      publicKey:{
-        challenge,
-        allowCredentials:[{type:'public-key',id:credIdBytes,transports:['internal']}],
-        userVerification:'required',
-        timeout:60000,
-        rpId:RP_ID
-      }
-    });
-    return true;
-  } catch(e){
-    console.log('WebAuthn auth failed:',e.message);
-    return false;
-  }
-}
-function hasFPSetup(){return !!localStorage.getItem('mmt_cred_id');}
-
-/* ============================================================
    SETUP FLOW
    ============================================================ */
 function isFirstLaunch(){return !localStorage.getItem('mmt_pin');}
 
-function showSetupWelcome(){
-  document.getElementById('setup-welcome').style.display='flex';
-  document.getElementById('setup-pin').style.display='none';
-  document.getElementById('setup-fp').style.display='none';
-  document.getElementById('lock-screen').style.display='none';
-  document.getElementById('pin-unlock-screen').style.display='none';
-  hideLoader();
-}
 function goSetupPin(){
   document.getElementById('setup-welcome').style.display='none';
   document.getElementById('setup-pin').style.display='flex';
@@ -1120,23 +1027,6 @@ function goSetupPin(){
   document.getElementById('pin-setup-error').textContent='';
   updateSetupDots('');
   setupPinPad();
-}
-function goSetupFP(){
-  document.getElementById('setup-pin').style.display='none';
-  document.getElementById('setup-fp').style.display='flex';
-}
-async function setupFingerprint(){
-  if(!window.PublicKeyCredential){
-    showToast('Biometrics not supported on this device','error');
-    finishSetup();return;
-  }
-  const ok=await registerWebAuthn();
-  if(ok){showToast('Fingerprint registered! ✓','success');setTimeout(finishSetup,800);}
-  else{showToast('Could not register — skipping','error');setTimeout(finishSetup,1000);}
-}
-function finishSetup(){
-  document.getElementById('setup-fp').style.display='none';
-  enterApp();
 }
 
 /* PIN Setup pad */
@@ -1187,35 +1077,8 @@ function handleSetupPin(){
    LOCK SCREEN
    ============================================================ */
 function showLockScreen(){
-  document.getElementById('lock-screen').style.display='none';
   document.getElementById('pin-unlock-screen').style.display='flex';
   document.getElementById('back-to-fp').style.display='none';
-  setupUnlockPinPad();
-}
-
-async function triggerFingerprint(){
-  const icon=document.getElementById('fp-tap-btn');
-  icon.classList.add('scanning');
-  const ok=await authenticateWebAuthn();
-  icon.classList.remove('scanning');
-  if(ok){
-    state.fpFails=0;
-    document.getElementById('lock-screen').style.display='none';
-    enterApp();
-  } else {
-    state.fpFails++;
-    if(state.fpFails>=3){showPinUnlock();}
-    else{showToast(`Fingerprint failed (${3-state.fpFails} tries left)`,'error');}
-  }
-}
-function showPinUnlock(){
-  state.fpFails=0;
-  document.getElementById('lock-screen').style.display='none';
-  document.getElementById('pin-unlock-screen').style.display='flex';
-  document.getElementById('back-to-fp').style.display=hasFPSetup()?'block':'none';
-  unlockPinBuffer='';
-  updateUnlockDots('');
-  document.getElementById('pin-unlock-error').textContent='';
   setupUnlockPinPad();
 }
 
@@ -2109,7 +1972,7 @@ function catBarsHtml(entries,maxVal,colorClass){
 /* Store last report data for PDF export */
 let lastReportData=null;
 
-function renderReport(txns, txnsBalance, txnsAll, inclSelf){
+function renderReportBaseImplementation(txns, txnsBalance, txnsAll, inclSelf){
   inclSelf=!!inclSelf;
   const res=document.getElementById('report-results');
   if(txnsBalance.length===0){
@@ -2715,6 +2578,188 @@ function switchTab(tab){document.querySelectorAll('.page').forEach(p=>p.classLis
 function init(){if(isFirstLaunch()){showSetupWelcome();return;}if(hasFPSetup()){document.getElementById('lock-screen').style.display='flex';document.getElementById('pin-unlock-screen').style.display='none';}else{document.getElementById('pin-unlock-screen').style.display='flex';document.getElementById('lock-screen').style.display='none';}setupUnlockPinPad();hideLoader();}
 // Digit-only amount fields; keep amount as whole rupees.
 document.addEventListener('input',e=>{if(e.target.id==='txn-amount'||e.target.classList.contains('budget-value'))e.target.value=e.target.value.replace(/\D/g,'');});
+
+
+
+/* ============================================================
+   PERSONAL UI UPDATE — REPORTS, HISTORY GESTURES & PIN-ONLY LOGIN
+   ============================================================ */
+
+/* Preferred Google account. Google may still show an account chooser if
+   the browser has no active session or the account needs re-authentication. */
+async function ensureOAuth(){
+  await waitForGoogle();
+  const expiry=Number(localStorage.getItem('mmt_token_expiry')||0);
+  if(state.token && Date.now()<expiry-60000) return state.token;
+  state.token=null;
+  return new Promise((resolve,reject)=>{
+    const client=google.accounts.oauth2.initTokenClient({
+      client_id:CONFIG.CLIENT_ID,
+      scope:CONFIG.SCOPES || 'https://www.googleapis.com/auth/spreadsheets',
+      prompt:'',
+      login_hint:'harishkumaran654@gmail.com',
+      callback:resp=>{
+        if(resp.error){reject(new Error(resp.error_description||resp.error));return;}
+        state.token=resp.access_token;
+        localStorage.setItem('mmt_token_expiry',String(Date.now()+(Number(resp.expires_in)||3600)*1000));
+        localStorage.setItem('mmt_logged_in','true');
+        resolve(state.token);
+      }
+    });
+    client.requestAccessToken();
+  });
+}
+
+/* PIN-only setup and unlock. Existing Google Sheets PIN verification remains intact. */
+function showSetupWelcome(){
+  document.getElementById('setup-welcome').style.display='flex';
+  document.getElementById('setup-pin').style.display='none';
+  document.getElementById('pin-unlock-screen').style.display='none';
+  hideLoader();
+}
+function finishSetup(){
+  document.getElementById('setup-welcome').style.display='none';
+  document.getElementById('setup-pin').style.display='none';
+  enterApp();
+}
+function goSetupFP(){ finishSetup(); }
+function showLockScreen(){
+  document.getElementById('pin-unlock-screen').style.display='flex';
+  const back=document.getElementById('back-to-fp'); if(back) back.style.display='none';
+  const forgot=document.querySelector('.forgot-pin'); if(forgot) forgot.style.display='none';
+  setupUnlockPinPad();
+}
+function init(){
+  applyTheme(state.theme || 'dark');
+  document.getElementById('setup-fp')?.remove();
+  const forgot=document.querySelector('.forgot-pin'); if(forgot) forgot.remove();
+  const back=document.getElementById('back-to-fp'); if(back) back.remove();
+  if(isFirstLaunch()) showSetupWelcome();
+  else {
+    document.getElementById('setup-welcome').style.display='none';
+    document.getElementById('setup-pin').style.display='none';
+    document.getElementById('pin-unlock-screen').style.display='flex';
+    setupUnlockPinPad();
+    hideLoader();
+  }
+}
+function forgotPin(){ showToast('PIN reset is disabled. Your data has not been changed.','info'); }
+
+/* Report presentation: purple finance dashboard, category table, account table,
+   and complete transaction descriptions. */
+function renderReport(txns,txnsBalance,txnsAll,inclSelf){
+  renderReportBaseImplementation(txns,txnsBalance,txnsAll,inclSelf);
+  const root=document.getElementById('report-results');
+  if(!root || !lastReportData || !txnsBalance.length) return;
+  const d=lastReportData;
+  const pct=d.inc>0?Math.max(0,Math.min(100,(d.net/d.inc)*100)):0;
+  const rateText=(d.inc>0?((d.net/d.inc)*100):0).toFixed(1)+'%';
+  const cards=root.querySelectorAll(':scope > .report-summary-grid');
+  if(cards.length>=2){
+    cards[0].outerHTML=`<div class="rpt-four-grid">
+      <div class="rpt-metric blue"><span>▣</span><small>Opening Balance</small><b>${formatINR(d.openBal)}</b></div>
+      <div class="rpt-metric green"><span>↓</span><small>Total Income</small><b>${formatINR(d.inc)}</b></div>
+      <div class="rpt-metric pink"><span>↑</span><small>Total Expense</small><b>${formatINR(d.exp)}</b></div>
+      <div class="rpt-metric violet"><span>▣</span><small>Closing Balance</small><b>${formatINR(d.closeBal)}</b></div>
+    </div>`;
+    cards[1].outerHTML=`<div class="rpt-savings">
+      <div class="rpt-pig">🐷</div><div class="rpt-saving-copy"><small>Net Savings</small><b>${formatINR(d.net)}</b></div>
+      <div class="rpt-donut" style="--rate:${pct}%"><span>${rateText}</span></div>
+      <div class="rpt-rate"><small>Savings Rate</small><b>${rateText}</b><small>of income</small></div>
+    </div>`;
+  }
+  const oldCategory=root.querySelector('.cb-card');
+  if(oldCategory){
+    const cats=[...new Set([...d.incCats.map(x=>x[0]),...d.expCats.map(x=>x[0])])];
+    const rows=cats.map(cat=>{const income=txns.filter(t=>(t.category||'Others')===cat&&t.type==='Income').reduce((a,t)=>a+t.amount,0);const expense=txns.filter(t=>(t.category||'Others')===cat&&t.type==='Expense').reduce((a,t)=>a+t.amount,0);return {cat,income,expense,net:income-expense};}).sort((a,b)=>(b.income+b.expense)-(a.income+a.expense));
+    oldCategory.outerHTML=`<div class="card rpt-table-card"><div class="rpt-section-heading"><span>◴</span><b>Category Analysis</b></div><div class="rpt-table-scroll"><table class="report-table rpt-category-table"><thead><tr><th>Category</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rpt-cat-name"><i>${(CAT_EMOJI&&CAT_EMOJI[x.cat])||'📌'}</i>${escHtml(x.cat)}</span></td><td class="income-td">${formatINR(x.income)}</td><td class="expense-td">${formatINR(x.expense)}</td><td class="${x.net>=0?'income-td':'expense-td'}">${x.net>=0?'+':'−'}${formatINR(Math.abs(x.net))}</td></tr>`).join('')||'<tr><td colspan="4">No category data</td></tr>'}</tbody></table></div></div>`;
+  }
+  const allHeading=[...root.querySelectorAll('.section-title')].find(el=>/All Transactions/.test(el.textContent));
+  if(allHeading) allHeading.textContent=`Recent Transactions (${d.txnsAll.length})`;
+  const reportRows=[...root.querySelectorAll('.txn-item')];
+  const sorted=sortByDateDesc(d.txnsAll);
+  reportRows.forEach((el,i)=>{
+    const t=sorted[i]; if(!t) return;
+    el.dataset.txnId=t.id; el.classList.add('report-txn-touch');
+    const desc=el.querySelector('.txn-desc'); if(desc){desc.style.whiteSpace='normal';desc.style.overflow='visible';desc.style.textOverflow='clip';}
+    const meta=el.querySelector('.txn-meta'); if(meta) meta.style.whiteSpace='normal';
+    el.title='Long press to change amount';
+  });
+  root.querySelectorAll('.analytics-card').forEach(el=>el.remove());
+}
+
+/* Long-press a report transaction to update only its amount. */
+function openReportAmountEditor(id){
+  const t=state.transactions.find(x=>String(x.id)===String(id)); if(!t) return;
+  let overlay=document.getElementById('rpt-amount-overlay');
+  if(!overlay){
+    overlay=document.createElement('div'); overlay.id='rpt-amount-overlay'; overlay.className='modal-overlay';
+    overlay.innerHTML=`<div class="modal-card rpt-amount-modal"><div class="modal-title">Update transaction amount</div><div class="modal-msg" id="rpt-amount-desc"></div><label class="form-label" for="rpt-amount-input">New amount (₹)</label><input class="form-input" id="rpt-amount-input" type="number" min="1" step="1" inputmode="numeric"><div class="modal-actions" style="margin-top:18px"><button class="modal-cancel" type="button" id="rpt-amount-cancel">Cancel</button><button class="modal-confirm" type="button" id="rpt-amount-save" style="background:var(--accent);color:#fff">Save</button></div></div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#rpt-amount-cancel').onclick=()=>overlay.classList.remove('show');
+  }
+  overlay.dataset.txnId=t.id;
+  overlay.querySelector('#rpt-amount-desc').textContent=`${t.description} · Current amount ${formatINR(t.amount)}`;
+  overlay.querySelector('#rpt-amount-input').value=String(Math.round(t.amount));
+  overlay.classList.add('show');
+  overlay.querySelector('#rpt-amount-input').focus();
+  overlay.querySelector('#rpt-amount-save').onclick=async()=>{
+    const amount=Math.floor(Number(overlay.querySelector('#rpt-amount-input').value));
+    if(!Number.isFinite(amount)||amount<=0){showToast('Enter a valid amount','error');return;}
+    if(!state.isOnline){showToast('You are offline','error');return;}
+    const save=overlay.querySelector('#rpt-amount-save'); save.disabled=true; save.textContent='Saving…';
+    try{
+      const row=[t.id,t.date,t.description,t.account,t.category,t.type,amount,t.paymentMode,t.createdAt,t.selfTransfer||0,t.transferGroupId||''];
+      await sheetsUPDATE(t._rowIndex,row); t.amount=amount;
+      if(t.selfTransfer===1&&t.transferGroupId){
+        const partner=state.transactions.find(x=>x.transferGroupId===t.transferGroupId&&x.id!==t.id);
+        if(partner){const partnerRow=[partner.id,partner.date,partner.description,partner.account,partner.category,partner.type,amount,partner.paymentMode,partner.createdAt,partner.selfTransfer||0,partner.transferGroupId||''];await sheetsUPDATE(partner._rowIndex,partnerRow);partner.amount=amount;}
+      }
+      localStorage.setItem('mmt_cache',JSON.stringify({transactions:state.transactions,initialBalances:state.initialBalances,budgets:state.budgets||[]}));
+      overlay.classList.remove('show'); renderDashboard(); renderHistory(); applyReportFilter();
+      showToast('Transaction amount updated','success');
+    }catch(e){showToast('Update failed: '+e.message,'error',5000);}
+    finally{save.disabled=false;save.textContent='Save';}
+  };
+}
+(function attachReportLongPress(){
+  let timer=null,started=null,fired=false;
+  const root=document.getElementById('report-results'); if(!root)return;
+  root.addEventListener('pointerdown',e=>{const card=e.target.closest('.report-txn-touch');if(!card)return;started={x:e.clientX,y:e.clientY,id:card.dataset.txnId};fired=false;clearTimeout(timer);timer=setTimeout(()=>{fired=true;openReportAmountEditor(started.id);},650);});
+  ['pointerup','pointercancel','pointermove'].forEach(type=>root.addEventListener(type,e=>{if(!started)return;if(type==='pointermove'&&(Math.abs(e.clientX-started.x)>12||Math.abs(e.clientY-started.y)>12)){clearTimeout(timer);started=null;}else if(type!=='pointermove'){clearTimeout(timer);started=null;}}));
+})();
+
+/* History: clean transaction cards, no visible action buttons. Swipe left = edit;
+   swipe right = delete (confirmation dialog still protects against accidents). */
+let historyDateFilter='';
+function renderHistory(query=''){
+  const container=document.getElementById('history-list'); if(!container)return;
+  const q=(query||'').trim().toLowerCase();
+  let txns=sortByDateDesc(state.transactions);
+  if(historyDateFilter) txns=txns.filter(t=>ddmmyyyyToISO(t.date)===historyDateFilter);
+  if(q) txns=txns.filter(t=>(t.description||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)||(t.account||'').toLowerCase().includes(q));
+  if(!txns.length){container.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🧾</div><div class="empty-state-title">${historyDateFilter?'No transactions on this date':'No transactions found'}</div><div class="empty-state-sub">Swipe left on a transaction to edit. Swipe right to delete.</div>${historyDateFilter?'<button class="small-add" onclick="clearHistoryDateFilter()">Show all transactions</button>':''}</div>`;renderCalendar();return;}
+  const groups={};txns.forEach(t=>(groups[t.date]??=[]).push(t));
+  const dates=Object.keys(groups).sort((a,b)=>ddmmyyyyToISO(b).localeCompare(ddmmyyyyToISO(a)));
+  let html=historyDateFilter?`<div class="history-day-head"><strong>${fmtDisplayDate(isoToDDMMYYYY(historyDateFilter))}</strong><button class="small-add" onclick="clearHistoryDateFilter()">Show all</button></div>`:'';
+  dates.forEach(date=>{const day=groups[date];const spent=day.filter(t=>t.type==='Expense'&&t.selfTransfer!==1).reduce((s,t)=>s+t.amount,0)-day.filter(t=>t.type==='Income'&&t.selfTransfer!==1).reduce((s,t)=>s+t.amount,0);html+=`<div class="history-day-head"><strong>${fmtDisplayDate(date)}</strong><span>Net spent ${money(spent)}</span></div>`;html+=day.map(t=>`<div class="history-card history-swipe-card" data-txn-id="${escHtml(t.id)}"><div class="history-card-top"><span class="account-badge ${accountClass(t.account)}">${t.account==='UNION BANK'?'UB':escHtml(t.account)}</span><div class="history-card-info"><div class="history-card-desc">${(CAT_EMOJI&&CAT_EMOJI[t.category])||'📌'} ${escHtml(t.description)}${t.selfTransfer===1?'<span class="transfer-badge">SELF TRANSFER</span>':''}</div><div class="history-card-meta">${escHtml(t.category)} · ${escHtml(t.paymentMode)} · ${escHtml(t.account)}</div></div><div class="history-card-amount ${t.type==='Income'?'income':'expense'}">${t.type==='Income'?'+':'−'}${money(t.amount)}</div></div><div class="history-swipe-hint">← Swipe left: Edit <span>Swipe right: Delete →</span></div></div>`).join('');});
+  container.innerHTML=html; renderCalendar();
+}
+function clearHistoryDateFilter(){historyDateFilter='';renderHistory(document.getElementById('search-input')?.value||'');}
+function selectCalendarDay(iso){historyDateFilter=iso;renderHistory(document.getElementById('search-input')?.value||'');}
+(function attachHistorySwipe(){
+  const root=document.getElementById('history-list'); if(!root)return;
+  let start=null;
+  root.addEventListener('pointerdown',e=>{const card=e.target.closest('.history-swipe-card');if(!card)return;start={x:e.clientX,y:e.clientY,id:card.dataset.txnId,card};card.classList.remove('swipe-left','swipe-right');});
+  root.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;const id=start.id,card=start.card;start=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;if(dx<0){card.classList.add('swipe-left');editTransaction(id);}else{card.classList.add('swipe-right');confirmDelete(id);}});
+  root.addEventListener('pointercancel',()=>{start=null;});
+})();
+
+/* Keep the History calendar as a simple month navigator (no month dropdown). */
+function changeCalendarMonth(n){const [y,m]=state.calendarMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);state.calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');historyDateFilter='';renderCalendar();renderHistory(document.getElementById('search-input')?.value||'');}
+
+/* Report filters start collapsed to give the report dashboard more room. */
+document.addEventListener('DOMContentLoaded',()=>{const body=document.getElementById('filter-body'),chev=document.getElementById('filter-chevron');if(body)body.classList.add('collapsed');if(chev)chev.classList.remove('open');});
 
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
