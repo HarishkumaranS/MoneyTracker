@@ -816,9 +816,8 @@ select.form-input option{background:var(--card);color:var(--text);}
           <div class="form-group full"><label class="form-label">Description</label><input class="form-input" id="rec-desc" placeholder="e.g. Mobile recharge"></div>
           <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-input" id="rec-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0"></div>
           <div class="form-group"><label class="form-label">Type</label><select class="form-input" id="rec-type"><option value="Expense">Expense</option><option value="Income">Income</option></select></div>
-          <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="rec-category"><option>Food</option><option>Groceries</option><option>Transport</option><option>Bills</option><option>Education</option><option>Healthcare</option><option>Entertainment</option><option>Shopping</option><option>Personal Care</option><option>Investment</option><option>Salary</option><option>Others</option></select></div>
+          <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="rec-category"><option>Food</option><option>Groceries</option><option>Transport</option><option>Savings</option><option>Bills</option><option>Education</option><option>Healthcare</option><option>Entertainment</option><option>Shopping</option><option>Accessories</option><option>Personal Care</option><option>Investment</option><option>Interest</option><option>Salary</option><option>Chit</option><option>Transfer</option><option>Others</option></select></div>
           <div class="form-group"><label class="form-label">Account</label><select class="form-input" id="rec-account"><option>UNION BANK</option><option>SBI</option><option>CASH</option></select></div>
-          <div class="form-group"><label class="form-label">Frequency</label><select class="form-input" id="rec-frequency"><option value="Monthly">Monthly</option><option value="Weekly">Weekly</option><option value="Yearly">Yearly</option></select></div>
           <div class="form-group"><label class="form-label">Next due date</label><input class="form-input" id="rec-next-date" type="date"></div>
         </div>
         <input type="hidden" id="rec-edit-id">
@@ -2030,7 +2029,7 @@ function applyReportFilter(){
     txnsAll=txnsAll.filter(t=>t.category===state.filterCat);
   }
 
-  renderReport(txns, txnsBalance, txnsAll, inclSelf);
+  renderReport(txns, txnsBalance, txnsAll, inclSelf);const body=document.getElementById('filter-body');const chev=document.getElementById('filter-chevron');if(body)body.classList.add('collapsed');if(chev)chev.classList.remove('open');
 }
 
 /* Build category bar rows helper */
@@ -2643,10 +2642,10 @@ let recurringItems=[]; let recurringView='active';
 function loadRecurring(){try{recurringItems=JSON.parse(localStorage.getItem('mmt_recurring')||'[]');if(!Array.isArray(recurringItems))recurringItems=[];}catch(e){recurringItems=[];}renderRecurring();}
 function persistRecurring(){localStorage.setItem('mmt_recurring',JSON.stringify(recurringItems));renderRecurring();}
 function setRecurringView(view){recurringView=view;document.getElementById('rec-tab-active').classList.toggle('active',view==='active');document.getElementById('rec-tab-inactive').classList.toggle('active',view==='inactive');renderRecurring();}
-function showRecurringForm(item){const f=document.getElementById('recurring-form');f.classList.add('show');document.getElementById('rec-form-title').textContent=item?'Edit recurring transaction':'Add recurring transaction';document.getElementById('rec-edit-id').value=item?.id||'';document.getElementById('rec-desc').value=item?.description||'';document.getElementById('rec-amount').value=item?.amount||'';document.getElementById('rec-type').value=item?.type||'Expense';document.getElementById('rec-category').value=item?.category||'Bills';document.getElementById('rec-account').value=item?.account||'UNION BANK';document.getElementById('rec-frequency').value=item?.frequency||'Monthly';document.getElementById('rec-next-date').value=item?.nextDate||todayISO();f.scrollIntoView({behavior:'smooth',block:'start'});}
+function showRecurringForm(item){const f=document.getElementById('recurring-form');f.classList.add('show');document.getElementById('rec-form-title').textContent=item?'Edit recurring transaction':'Add recurring transaction';document.getElementById('rec-edit-id').value=item?.id||'';document.getElementById('rec-desc').value=item?.description||'';document.getElementById('rec-amount').value=item?.amount||'';document.getElementById('rec-type').value=item?.type||'Expense';document.getElementById('rec-category').value=item?.category||'Bills';document.getElementById('rec-account').value=item?.account||'UNION BANK';document.getElementById('rec-next-date').value=item?.nextDate||todayISO();f.scrollIntoView({behavior:'smooth',block:'start'});}
 function hideRecurringForm(){document.getElementById('recurring-form').classList.remove('show');document.getElementById('rec-edit-id').value='';}
-function saveRecurring(){const description=document.getElementById('rec-desc').value.trim(),amount=Math.floor(Number(document.getElementById('rec-amount').value)),type=document.getElementById('rec-type').value,category=document.getElementById('rec-category').value,account=document.getElementById('rec-account').value,frequency=document.getElementById('rec-frequency').value,nextDate=document.getElementById('rec-next-date').value,id=document.getElementById('rec-edit-id').value;if(!description||!Number.isFinite(amount)||amount<=0||!nextDate){showToast('Enter description, valid amount and next due date','error');return;}if(id){const item=recurringItems.find(x=>x.id===id);if(item)Object.assign(item,{description,amount,type,category,account,frequency,nextDate});}else recurringItems.push({id:'REC'+Date.now(),description,amount,type,category,account,frequency,nextDate,active:true,createdAt:new Date().toISOString()});persistRecurring();hideRecurringForm();showToast(id?'Recurring item updated':'Recurring item saved','success');}
-function renderRecurring(){const el=document.getElementById('recurring-list');if(!el)return;const list=recurringItems.filter(x=>!!x.active===(recurringView==='active')).sort((a,b)=>String(a.nextDate).localeCompare(String(b.nextDate)));if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-state-icon">↻</div><div class="empty-state-title">No ${recurringView} recurring transactions</div><p class="muted">Add a regular payment or income to keep track of it.</p></div>`;return;}el.innerHTML=list.map(x=>`<div class="recurring-item"><div class="recurring-item-head"><div><div class="recurring-name">${escHtml(x.description)}</div><div class="recurring-meta">${escHtml(x.category)} · ${escHtml(x.account)}<br>${escHtml(x.frequency)} · Next due ${escHtml(x.nextDate)}</div></div><div class="recurring-amount ${x.type==='Income'?'income':'expense'}">${x.type==='Income'?'+':'−'}${formatINR(x.amount)}</div></div><div class="recurring-actions"><button class="primary-mini" onclick="recordRecurring('${x.id}')">Record payment</button><button onclick="editRecurring('${x.id}')">Edit</button><button onclick="toggleRecurring('${x.id}')">${x.active?'Pause':'Activate'}</button><button onclick="deleteRecurring('${x.id}')">Delete</button></div></div>`).join('');}
+function saveRecurring(){const description=document.getElementById('rec-desc').value.trim();const amount=Math.floor(Number(document.getElementById('rec-amount').value));const type=document.getElementById('rec-type').value;const category=document.getElementById('rec-category').value;const account=document.getElementById('rec-account').value;const nextDate=document.getElementById('rec-next-date').value;const id=document.getElementById('rec-edit-id').value;if(!description||!Number.isFinite(amount)||amount<=0||!nextDate){showToast('Enter description, valid amount and next due date','error');return;}if(id){const item=recurringItems.find(x=>x.id===id);if(item){Object.assign(item,{description,amount,type,category,account,nextDate});}}else{recurringItems.push({id:'REC'+Date.now(),description,amount,type,category,account,nextDate,active:true,createdAt:new Date().toISOString()});}persistRecurring();hideRecurringForm();showToast(id?'Recurring item updated':'Recurring item saved','success');}
+function renderRecurring(){const el=document.getElementById('recurring-list');if(!el)return;const list=recurringItems.filter(x=>!!x.active===(recurringView==='active')).sort((a,b)=>String(a.nextDate).localeCompare(String(b.nextDate)));if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-state-icon">↻</div><div class="empty-state-title">No ${recurringView} recurring transactions</div><p class="muted">Add a regular payment or income to keep track of it.</p></div>`;return;}el.innerHTML=list.map(x=>`<div class="recurring-item"><div class="recurring-item-head"><div><div class="recurring-name">${escHtml(x.description)}</div><div class="recurring-meta">${escHtml(x.category)} · ${escHtml(x.account)}<br>Next due ${escHtml(x.nextDate)}</div></div><div class="recurring-amount ${x.type==='Income'?'income':'expense'}">${x.type==='Income'?'+':'−'}${formatINR(x.amount)}</div></div><div class="recurring-actions"><button class="primary-mini" onclick="recordRecurring('${x.id}')">Record payment</button><button onclick="editRecurring('${x.id}')">Edit</button><button onclick="toggleRecurring('${x.id}')">${x.active?'Pause':'Activate'}</button><button onclick="deleteRecurring('${x.id}')">Delete</button></div></div>`).join('');}
 function editRecurring(id){const x=recurringItems.find(x=>x.id===id);if(x)showRecurringForm(x);}
 function toggleRecurring(id){const x=recurringItems.find(x=>x.id===id);if(x){x.active=!x.active;persistRecurring();}}
 function deleteRecurring(id){if(!confirm('Delete this recurring transaction?'))return;recurringItems=recurringItems.filter(x=>x.id!==id);persistRecurring();}
@@ -2734,10 +2733,10 @@ function renderReport(txns,txnsBalance,txnsAll,inclSelf){
   const cards=root.querySelectorAll(':scope > .report-summary-grid');
   if(cards.length>=2){
     cards[0].outerHTML=`<div class="rpt-four-grid">
-      <div class="rpt-metric blue"><span>▣</span><small>Opening Balance</small><b>${formatINR(d.openBal)}</b></div>
+      <div class="rpt-metric blue" onclick="showReportBalPopup('opening')" style="cursor:pointer"><span>▣</span><small>Opening Balance</small><b>${formatINR(d.openBal)}</b><small>Tap for account breakdown ▸</small></div>
       <div class="rpt-metric green"><span>↓</span><small>Total Income</small><b>${formatINR(d.inc)}</b></div>
       <div class="rpt-metric pink"><span>↑</span><small>Total Expense</small><b>${formatINR(d.exp)}</b></div>
-      <div class="rpt-metric violet"><span>▣</span><small>Closing Balance</small><b>${formatINR(d.closeBal)}</b></div>
+      <div class="rpt-metric violet" onclick="showReportBalPopup('closing')" style="cursor:pointer"><span>▣</span><small>Closing Balance</small><b>${formatINR(d.closeBal)}</b><small>Tap for account breakdown ▸</small></div>
     </div>`;
     cards[1].outerHTML=`<div class="rpt-savings">
       <div class="rpt-pig">🐷</div><div class="rpt-saving-copy"><small>Net Savings</small><b>${formatINR(d.net)}</b></div>
@@ -2834,6 +2833,9 @@ function createReportSelectionPopup() {
   `;
 
   document.body.appendChild(popup);
+
+popup.querySelector('.rpt-selection-clear')
+  .addEventListener('click', clearReportSelection);
 }
 
 
@@ -2856,9 +2858,15 @@ function updateReportSelectionPopup() {
       t => String(t.id) === String(id)
     );
 
-    if (transaction) {
-      total += Number(transaction.amount) || 0;
-    }
+   if (transaction) {
+  const amount = Number(transaction.amount) || 0;
+
+  if (transaction.type === 'Income') {
+    total += amount;
+  } else if (transaction.type === 'Expense') {
+    total -= amount;
+  }
+}
 
   });
 
@@ -2867,7 +2875,14 @@ function updateReportSelectionPopup() {
   countElement.textContent =
     `${count} transaction${count === 1 ? '' : 's'} selected`;
 
-  totalElement.textContent = formatINR(total);
+  const sign = total > 0 ? '+' : total < 0 ? '−' : '';
+
+totalElement.textContent = sign + formatINR(Math.abs(total));
+
+totalElement.style.color =
+  total > 0 ? 'var(--income)' :
+  total < 0 ? 'var(--expense)' :
+  'var(--text)';
 
   popup.classList.toggle('show', count > 0);
 
