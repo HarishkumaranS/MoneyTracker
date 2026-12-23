@@ -386,7 +386,84 @@ select.form-input option{background:var(--card);color:var(--text);}
 .rsc-value.ob{color:#FFC107;}
 .rsc-value.cb{color:#9C27B0;}
 .rsc-hint{font-size:9px;color:var(--text-secondary);opacity:0.6;margin-top:2px;}
+/* Report transaction multi-selection */
+.report-txn-touch {
+  touch-action: pan-y;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
 
+.report-txn-touch.rpt-selected {
+  border: 2px solid var(--accent) !important;
+  background: var(--input-bg) !important;
+  position: relative;
+}
+
+.report-txn-touch.rpt-selected::after {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#rpt-selection-popup {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  box-shadow: 0 5px 25px #0003;
+}
+
+#rpt-selection-popup.show {
+  display: flex;
+}
+
+.rpt-selection-info {
+  min-width: 0;
+}
+
+.rpt-selection-info small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.rpt-selection-info strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.rpt-selection-clear {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 15px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 /* Clickable dashboard balance cards */
 .summary-card.bal-clickable{cursor:pointer;}
 .summary-card.bal-clickable:active{opacity:0.75;}
@@ -2683,7 +2760,7 @@ function renderReport(txns,txnsBalance,txnsAll,inclSelf){
     el.dataset.txnId=t.id; el.classList.add('report-txn-touch');
     const desc=el.querySelector('.txn-desc'); if(desc){desc.style.whiteSpace='normal';desc.style.overflow='visible';desc.style.textOverflow='clip';}
     const meta=el.querySelector('.txn-meta'); if(meta) meta.style.whiteSpace='normal';
-    el.title='Long press to change amount';
+    el.title='Long press to select transactions';
   });
   root.querySelectorAll('.analytics-card').forEach(el=>el.remove());
 }
@@ -2723,11 +2800,237 @@ function openReportAmountEditor(id){
   };
 }
 (function attachReportLongPress(){
-  let timer=null,started=null,fired=false;
-  const root=document.getElementById('report-results'); if(!root)return;
-  root.addEventListener('pointerdown',e=>{const card=e.target.closest('.report-txn-touch');if(!card)return;started={x:e.clientX,y:e.clientY,id:card.dataset.txnId};fired=false;clearTimeout(timer);timer=setTimeout(()=>{fired=true;openReportAmountEditor(started.id);},650);});
-  ['pointerup','pointercancel','pointermove'].forEach(type=>root.addEventListener(type,e=>{if(!started)return;if(type==='pointermove'&&(Math.abs(e.clientX-started.x)>12||Math.abs(e.clientY-started.y)>12)){clearTimeout(timer);started=null;}else if(type!=='pointermove'){clearTimeout(timer);started=null;}}));
-})();
+  /* ==========================================
+   REPORT TRANSACTION MULTI-SELECTION
+========================================== */
+
+let rptSelectedTransactions = new Set();
+let rptSelectionMode = false;
+let rptSuppressNextClick = false;
+let rptLongPressTimer = null;
+let rptPointerStart = null;
+
+
+/* Create floating selection popup */
+function createReportSelectionPopup() {
+
+  if (document.getElementById('rpt-selection-popup')) return;
+
+  const popup = document.createElement('div');
+
+  popup.id = 'rpt-selection-popup';
+
+  popup.innerHTML = `
+    <div class="rpt-selection-info">
+      <small id="rpt-selection-count">0 transactions selected</small>
+      <strong id="rpt-selection-total">₹0</strong>
+    </div>
+
+    <button type="button"
+      class="rpt-selection-clear"
+      onclick="clearReportSelection()">
+      Clear
+    </button>
+  `;
+
+  document.body.appendChild(popup);
+}
+
+
+/* Calculate and display selected transaction total */
+function updateReportSelectionPopup() {
+
+  createReportSelectionPopup();
+
+  const popup = document.getElementById('rpt-selection-popup');
+
+  const countElement = document.getElementById('rpt-selection-count');
+
+  const totalElement = document.getElementById('rpt-selection-total');
+
+  let total = 0;
+
+  rptSelectedTransactions.forEach(id => {
+
+    const transaction = state.transactions.find(
+      t => String(t.id) === String(id)
+    );
+
+    if (transaction) {
+      total += Number(transaction.amount) || 0;
+    }
+
+  });
+
+  const count = rptSelectedTransactions.size;
+
+  countElement.textContent =
+    `${count} transaction${count === 1 ? '' : 's'} selected`;
+
+  totalElement.textContent = formatINR(total);
+
+  popup.classList.toggle('show', count > 0);
+
+}
+
+
+/* Select or deselect transaction */
+function toggleReportTransaction(card) {
+
+  if (!card) return;
+
+  const id = String(card.dataset.txnId);
+
+  if (!id || id === 'undefined') return;
+
+  if (rptSelectedTransactions.has(id)) {
+
+    rptSelectedTransactions.delete(id);
+
+    card.classList.remove('rpt-selected');
+
+  } else {
+
+    rptSelectedTransactions.add(id);
+
+    card.classList.add('rpt-selected');
+
+  }
+
+  updateReportSelectionPopup();
+
+}
+
+
+/* Clear all selected transactions */
+function clearReportSelection() {
+
+  rptSelectedTransactions.clear();
+
+  rptSelectionMode = false;
+
+  document.querySelectorAll(
+    '#report-results .report-txn-touch.rpt-selected'
+  ).forEach(card => {
+
+    card.classList.remove('rpt-selected');
+
+  });
+
+  const popup = document.getElementById('rpt-selection-popup');
+
+  if (popup) {
+    popup.classList.remove('show');
+  }
+
+}
+
+
+/* Attach long-press and tap selection */
+(function attachReportLongPress() {
+
+  const root = document.getElementById('report-results');
+
+  if (!root) return;
+
+
+  /* Long press to activate selection */
+  root.addEventListener('pointerdown', e => {
+
+    const card = e.target.closest('.report-txn-touch');
+
+    if (!card) return;
+
+    clearTimeout(rptLongPressTimer);
+
+    rptPointerStart = {
+      x: e.clientX,
+      y: e.clientY,
+      card: card
+    };
+
+    rptLongPressTimer = setTimeout(() => {
+
+      if (!rptPointerStart) return;
+
+      rptSelectionMode = true;
+
+      toggleReportTransaction(card);
+
+      /* Prevent the following click from toggling twice */
+      rptSuppressNextClick = true;
+
+      if (navigator.vibrate) {
+        navigator.vibrate(30);
+      }
+
+    }, 650);
+
+  });
+
+
+  /* Cancel long press when scrolling or moving */
+  root.addEventListener('pointermove', e => {
+
+    if (!rptPointerStart) return;
+
+    const moveX = Math.abs(e.clientX - rptPointerStart.x);
+
+    const moveY = Math.abs(e.clientY - rptPointerStart.y);
+
+    if (moveX > 12 || moveY > 12) {
+
+      clearTimeout(rptLongPressTimer);
+
+      rptPointerStart = null;
+
+    }
+
+  });
+
+
+  /* End long press */
+  ['pointerup', 'pointercancel'].forEach(type => {
+
+    root.addEventListener(type, () => {
+
+      clearTimeout(rptLongPressTimer);
+
+      rptPointerStart = null;
+
+    });
+
+  });
+
+
+  /* Tap other transactions to select or deselect */
+  root.addEventListener('click', e => {
+
+    const card = e.target.closest('.report-txn-touch');
+
+    if (!card) return;
+
+    if (rptSuppressNextClick) {
+
+      rptSuppressNextClick = false;
+
+      e.preventDefault();
+
+      return;
+
+    }
+
+    if (rptSelectionMode) {
+
+      e.preventDefault();
+
+      toggleReportTransaction(card);
+
+    }
+
+  });
+
+})();})();
 
 /* History: clean transaction cards, no visible action buttons. Swipe left = edit;
    swipe right = delete (confirmation dialog still protects against accidents). */
